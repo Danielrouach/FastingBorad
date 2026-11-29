@@ -34,12 +34,15 @@ var stageSource = document.getElementById("stage-source");
 var stageBack = document.getElementById("back-current");
 var nextLabel = document.getElementById("next-label");
 var nextTime = document.getElementById("next-time");
+var route = document.getElementById("route");
+var routeTrack = route.querySelector(".route-track");
 var routeFill = document.getElementById("route-fill");
+var timelineGuide = document.getElementById("timeline-guide");
 var goalPercent = document.getElementById("goal-percent");
 var setupLink = document.getElementById("setup-link");
 var tvLink = document.getElementById("tv-mode");
 var quickButtons = document.querySelectorAll(".quick-controls button");
-var stations = [
+var milestones = [
   { hours: 0, name: "גלוקוז", title: "גלוקוז מהארוחה", ref: "ref-meal",
     copy: "בשעות הראשונות אחרי הארוחה גלוקוז עדיין מגיע לדם. הגוף משתמש בו לאנרגיה ואוגר חלק ממנו כגליקוגן." },
   { hours: 5, name: "גליקוגן", title: "הכבד משחרר גלוקוז", ref: "ref-phys",
@@ -57,6 +60,8 @@ var stations = [
   { hours: 72, name: "שלושה ימים", title: "צום ממושך", ref: "ref-hopkins",
     copy: "שלושה ימים ללא מזון הם צום ממושך, שעלול להיות מסוכן. נקודת הזמן מתארת את משך הצום בלבד. הארכת צום דורשת ייעוץ רפואי." }
 ];
+var stations = [];
+var timelineGoal = null;
 var stationButtons = [];
 var currentIndex = 0;
 var hoveredIndex = null;
@@ -192,6 +197,7 @@ form.addEventListener("submit", function (event) {
   if (!validGoal(hours)) return;
   fast = { started: started.getTime(), hours: hours, stopped: null };
   resetInspection();
+  lastView = "";
   saveFast();
   restartClock();
   setupLink.focus();
@@ -241,7 +247,7 @@ if (tv) {
   tvLink.textContent = "יציאה ממצב טלוויזיה";
   tvLink.href = "?tv=0";
 }
-addStations();
+wireStationNavigation();
 wireControls();
 wireFullscreen();
 revealSource();
@@ -263,6 +269,8 @@ function resetInspection() {
 }
 
 function renderTimeline(elapsed, waiting) {
+  var goal = fast ? fast.hours : null;
+  if (timelineGoal !== goal) setTimelineGoal(goal);
   tracked = Boolean(fast && !waiting);
   currentIndex = 0;
   while (currentIndex < stations.length - 1 && elapsed >= stations[currentIndex + 1].hours * hour) {
@@ -275,7 +283,7 @@ function renderTimeline(elapsed, waiting) {
     var startHour = stations[currentIndex].hours;
     position += (elapsed / hour - startHour) / (next.hours - startHour);
   }
-  routeFill.style.width = (position * 100 / (stations.length - 1)) + "%";
+  routeFill.style.width = (stations.length ? position * 100 / (stations.length - 1) : 0) + "%";
   var view = [tracked, currentIndex, waiting, Boolean(fast && fast.stopped !== null)].join("/");
   if (view !== lastView) {
     lastView = view;
@@ -283,11 +291,11 @@ function renderTimeline(elapsed, waiting) {
   }
 
   if (next && fast && fast.stopped === null && !waiting) {
-    display(nextLabel, "זמן לתחנה הבאה בציר");
+    display(nextLabel, next.hours === goal ? "זמן עד סוף הציר" : "זמן לתחנה הבאה בציר");
     display(nextTime, formatDuration(Math.ceil((next.hours * hour - elapsed) / 1000)));
   } else {
     display(nextLabel, "התחנה הבאה בציר");
-    display(nextTime, next && (!fast || waiting) ? next.hours + " שעות מתחילת הצום" : "—");
+    display(nextTime, next && waiting ? formatHours(next.hours) + " מתחילת הצום" : "—");
   }
 }
 
@@ -295,17 +303,32 @@ function renderStage() {
   var inspected = hoveredIndex !== null ? hoveredIndex : focusedIndex !== null ? focusedIndex : pinnedIndex;
   var index = inspected === null ? currentIndex : inspected;
   var station = stations[index];
+  if (!station) {
+    display(stageLabel, "מעקב אחר שלב הצום");
+    display(stageTitle, "ממתין להגדרת צום");
+    display(stageCopy, "לאחר הגדרת היעד, כאן יוצג השלב לפי הזמן שעבר מתחילת הצום.");
+    stageSource.hidden = true;
+    stageBack.hidden = true;
+    lastStage = "";
+    return;
+  }
+
   var label;
-  if (!tracked) {
-    label = "תחנה בציר · " + station.hours + " שעות";
+  var atGoal = index === stations.length - 1;
+  if (atGoal && tracked && index === currentIndex) {
+    label = "היעד הושג · " + formatHours(station.hours);
+  } else if (atGoal) {
+    label = "יעד הצום · " + formatHours(station.hours);
+  } else if (!tracked) {
+    label = "תחנה בציר · " + formatHours(station.hours);
   } else if (index < currentIndex) {
-    label = "תחנה קודמת · " + station.hours + " שעות";
+    label = "תחנה קודמת · " + formatHours(station.hours);
   } else if (index > currentIndex) {
-    label = "תחנה בהמשך · " + station.hours + " שעות";
+    label = "תחנה בהמשך · " + formatHours(station.hours);
   } else {
     label = fast.stopped === null ? "השלב הנוכחי בציר" : "השלב שבו המעקב הסתיים";
     var next = stations[currentIndex + 1];
-    label += " · " + (next ? station.hours + "–" + next.hours : station.hours + "+") + " שעות";
+    label += " · " + station.hours + "–" + next.hours + " שעות";
   }
 
   var stageKey = index + "/" + label;
@@ -314,7 +337,8 @@ function renderStage() {
     display(stageLabel, label);
     display(stageTitle, station.title);
     display(stageCopy, station.copy);
-    stageSource.href = "#" + station.ref;
+    stageSource.hidden = !station.ref;
+    if (station.ref) stageSource.href = "#" + station.ref;
     stageContent.classList.remove("stage-enter");
     // Restart the short transition only when the displayed station changes.
     void stageContent.offsetWidth;
@@ -334,6 +358,43 @@ function renderStage() {
   });
 }
 
+function formatHours(hours) {
+  var total = Math.round(hours * 60);
+  var wholeHours = Math.floor(total / 60);
+  var minutes = total % 60;
+  if (!minutes) return wholeHours === 1 ? "שעה אחת" : wholeHours + " שעות";
+  return (wholeHours ? wholeHours + " ש׳ ו־" : "") + minutes + " דק׳";
+}
+
+function setTimelineGoal(goal) {
+  timelineGoal = goal;
+  resetInspection();
+  lastStage = "";
+  lastView = "";
+  stationList.textContent = "";
+  stationButtons = [];
+  stations = goal === null ? [] : milestones.filter(function (station) { return station.hours <= goal; });
+
+  route.hidden = goal === null;
+  display(timelineGuide, goal === null
+    ? "הגדר משך צום כדי להציג את התחנות עד היעד."
+    : "מתחילת הצום עד היעד שהוגדר · " + formatHours(goal));
+  if (goal === null) return;
+
+  if (stations[stations.length - 1].hours !== goal) {
+    stations.push({
+      hours: goal, name: "יעד הצום", title: "יעד הצום האישי",
+      copy: "זו נקודת הסיום שהגדרת למעקב. אפשר לסיים את הצום גם לפני היעד."
+    });
+  }
+
+  var inset = (50 / stations.length) + "%";
+  routeTrack.style.left = inset;
+  routeTrack.style.right = inset;
+  routeFill.style.width = "0";
+  addStations();
+}
+
 function addStations() {
   stations.forEach(function (station, index) {
     var item = document.createElement("li");
@@ -342,14 +403,15 @@ function addStations() {
     var dot = document.createElement("span");
     var name = document.createElement("span");
     button.type = "button";
-    button.className = "station";
+    var goalStation = index === stations.length - 1;
+    button.className = goalStation ? "station goal-station" : "station";
     button.setAttribute("aria-controls", "stage-content");
     label.className = "station-hour";
-    label.textContent = station.hours + " ש׳";
+    label.textContent = formatHours(station.hours);
     dot.className = "station-dot";
     dot.setAttribute("aria-hidden", "true");
     name.className = "station-name";
-    name.textContent = station.name;
+    name.textContent = goalStation && station.ref ? station.name + " · יעד" : station.name;
     button.appendChild(label);
     button.appendChild(dot);
     button.appendChild(name);
@@ -380,7 +442,9 @@ function addStations() {
       if (!tv && window.innerWidth <= 540) stagePanel.scrollIntoView();
     });
   });
+}
 
+function wireStationNavigation() {
   stageBack.addEventListener("click", function () {
     resetInspection();
     renderStage();

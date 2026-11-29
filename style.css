@@ -67,7 +67,7 @@ progress::-moz-progress-bar { background: #84eed2; }
 .route-track { position: absolute; top: 42px; right: 6.25%; left: 6.25%; height: 3px; background: #375064; border-radius: 5px; }
 #route-fill { width: 0; height: 100%; border-radius: 5px; background: #8fe9d5; transition: width .65s linear; box-shadow: 0 0 12px rgba(119, 234, 208, .35); }
 .stations { margin: 0; padding: 0; position: relative; list-style: none; display: flex; flex-wrap: wrap; }
-.stations li { flex: 0 0 12.5%; min-width: 0; }
+.stations li { flex: 1 1 0; min-width: 0; }
 .station { width: 100%; min-height: 83px; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 1px 3px 6px; color: #c4d3df; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
 .station:hover, .station.preview { background: rgba(119,184,206,.13); border-color: #35576e; }
 .station-hour { font-weight: 700; font-size: 15px; }
@@ -120,7 +120,7 @@ input::placeholder { color: #adc0ce; }
   .digits { font-size: 52px; }
   .live-stage h2 { font-size: 28px; }
   .route-track { display: none; }
-  .stations li { flex-basis: 25%; display: flex; }
+  .stations li { flex: 1 0 25%; display: flex; }
   .station { min-height: 77px; border-color: #2a4354; margin: 2px 0; }
 }
 @media (max-width: 540px) {
@@ -134,3 +134,5 @@ input::placeholder { color: #adc0ce; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.station.goal-station .station-hour { color: #a5eddd; }

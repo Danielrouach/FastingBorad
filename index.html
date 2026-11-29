@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#09121a">
   <meta name="description" content="שעון צום אישי בעברית, ציר זמן של השינויים בגוף והנחיות לשתייה ולבטיחות עם מקורות מחקריים.">
   <title>שעון הצום | Personal Fasting Board</title>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <header class="top">
@@ -55,12 +55,12 @@
         </div>
       </section>
       <section class="panel live-stage" aria-labelledby="stage-title">
-        <p id="stage-label" class="eyebrow">תחילת הצום</p>
+        <p id="stage-label" class="eyebrow">מעקב אחר שלב הצום</p>
         <div id="stage-content" aria-live="polite" aria-atomic="true">
-          <h2 id="stage-title">גלוקוז מהארוחה</h2>
-          <p id="stage-copy">בשעות הראשונות אחרי הארוחה גלוקוז עדיין מגיע לדם. הגוף משתמש בו לאנרגיה ואוגר חלק ממנו כגליקוגן.</p>
+          <h2 id="stage-title">ממתין להגדרת צום</h2>
+          <p id="stage-copy">לאחר הגדרת היעד, כאן יוצג השלב לפי הזמן שעבר מתחילת הצום.</p>
         </div>
-        <a class="stage-source" id="stage-source" href="#ref-meal">מקור מחקרי</a>
+        <a class="stage-source" id="stage-source" href="#ref-meal" hidden>מקור מחקרי</a>
         <button type="button" class="subtle back-current" id="back-current" hidden>חזרה לשלב הנוכחי</button>
         <div class="stage-next"><span id="next-label">התחנה הבאה בציר</span><strong id="next-time" dir="auto">—</strong></div>
       </section>
@@ -69,14 +69,14 @@
     <section id="timeline" class="panel journey" aria-labelledby="timeline-title">
       <div class="section-head">
         <h2 id="timeline-title">תחנות הצום</h2>
-        <p id="timeline-guide">עברו עם העכבר, לחצו או השתמשו בחיצי השלט כדי לעיין בתחנות.</p>
+        <p id="timeline-guide">הגדר משך צום כדי להציג את התחנות עד היעד.</p>
       </div>
-      <div id="route" class="route">
+      <div id="route" class="route" hidden>
         <div class="route-track" aria-hidden="true"><div id="route-fill"></div></div>
         <ol id="stations" class="stations" aria-label="תחנות לפי שעות מתחילת הצום"></ol>
       </div>
       <div class="timeline-note">
-        <p>התהליכים חופפים והזמנים משתנים מאדם לאדם. 16, 24, 36, 48 ו־72 שעות הן נקודות זמן למעקב, בלי משמעות של סף או שיא אוטופאגיה.</p>
+        <p>התחנות הן נקודות זמן למעקב. התהליכים בגוף חופפים ומשתנים מאדם לאדם.</p>
         <a href="#ref-auto">מה ידוע על אוטופאגיה?</a>
       </div>
       <noscript><p>יש להפעיל JavaScript כדי לעיין בתחנות ולהשתמש בשעון.</p></noscript>
