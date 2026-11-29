@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="שעון צום אישי בעברית, ציר זמן של השינויים בגוף והנחיות לשתייה ולבטיחות עם מקורות מחקריים.">
+  <title>שעון הצום | Personal Fasting Board</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">◷</span> שעון הצום</a>
+      <nav aria-label="ניווט ראשי">
+        <a href="#timeline">ציר זמן</a>
+        <a href="#safety">שתייה ובטיחות</a>
+        <a href="#sources">מקורות</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <div class="intro">
+      <h1>מעקב צום אישי</h1>
+      <p>כמה זמן עבר מהארוחה האחרונה, ומה עשוי להשתנות בגוף לאורך הצום?</p>
+    </div>
+    <div class="dashboard" id="tracker">
+      <section class="panel settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">הגדרת הצום</h2>
+        <form id="fast-form">
+          <label for="started">תאריך ושעת תחילת הצום</label>
+          <input type="datetime-local" id="started" required aria-describedby="start-hint">
+          <p class="hint" id="start-hint">לפי שעון המכשיר. אפשר להזין שעה שכבר עברה.</p>
+          <label for="goal">משך הצום הרצוי בשעות</label>
+          <input type="number" id="goal" placeholder="למשל 14" min="0.25" max="720" step="0.25" inputmode="decimal" required aria-describedby="goal-hint">
+          <p class="hint" id="goal-hint">אפשר להזין רבעי שעות, למשל <bdi>14.5</bdi>.</p>
+          <p id="form-warning" class="form-warning" role="status" hidden>לפני צום של 24 שעות ומעלה התייעץ עם איש מקצוע. צום ממושך עלול להיות מסוכן.</p>
+          <button type="submit" id="save-button">התחלת מעקב</button>
+          <p id="storage-note" class="hint">המעקב נשמר בדפדפן הזה בלבד.</p>
+        </form>
+        <noscript><p>כדי להפעיל את השעון יש לאפשר JavaScript בדפדפן.</p></noscript>
+      </section>
+      <section class="panel clock" aria-labelledby="clock-title">
+        <div class="clock-top">
+          <h2 id="clock-title">הזמן שעבר</h2>
+          <span id="clock-status" class="status" role="status">ממתין להתחלה</span>
+        </div>
+        <div class="clock-main">
+          <div class="ring" aria-hidden="true"></div>
+          <span class="digits" id="elapsed" dir="ltr" aria-describedby="clock-units">00:00:00</span>
+          <span id="clock-units" class="clock-units">שעות · דקות · שניות</span>
+        </div>
+        <progress id="progress" value="0" max="100" aria-label="התקדמות ליעד הצום"></progress>
+        <dl class="clock-details">
+          <div><dt>זמן שנותר ליעד</dt><dd id="remaining" dir="ltr">—</dd></div>
+          <div><dt>שעת סיום מתוכננת</dt><dd id="ends-at">—</dd></div>
+        </dl>
+        <div class="clock-actions">
+          <button type="button" id="stop-button" class="subtle" hidden>סיום צום</button>
+          <button type="button" id="clear-button" class="subtle" hidden>מעקב חדש</button>
+        </div>
+      </section>
+    </div>
+
+    <section id="timeline" class="section" aria-labelledby="timeline-title">
+      <div class="section-head">
+        <h2 id="timeline-title">מה קורה בגוף לאורך הצום?</h2>
+        <p>הטווחים מתארים מה שנצפה במחקרים בבני אדם. התהליכים חופפים, והקצב תלוי בין היתר בארוחה האחרונה ובפעילות הגופנית.</p>
+      </div>
+      <ol class="milestones">
+        <li class="milestone" data-from="0" data-until="5">
+          <span class="window">השעות הראשונות</span>
+          <h3>גלוקוז מהארוחה</h3>
+          <p>גלוקוז מהארוחה עדיין מגיע לדם. הגוף משתמש בחלק ממנו לאנרגיה ואוגר חלק ממנו כגליקוגן.</p>
+          <a href="#ref-meal">מחקר על ארוחה מעורבת</a>
+        </li>
+        <li class="milestone" data-from="5" data-until="24">
+          <span class="window">מהשעות שאחרי הארוחה ועד בערך יממה</span>
+          <h3>גליקוגן בכבד</h3>
+          <p>ככל שספיגת המזון דועכת, הכבד מפרק גליקוגן ומשחרר גלוקוז לדם. במקביל הגוף מייצר גם גלוקוז חדש.</p>
+          <a href="#ref-phys">סקירת פיזיולוגיה</a>
+        </li>
+        <li class="milestone" data-from="12" data-until="36">
+          <span class="window">בערך <bdi>12–36</bdi> שעות</span>
+          <h3>גלוקגון וייצור קיטונים</h3>
+          <p>כשהיחס בין גלוקגון לאינסולין עולה, הכבד מייצר יותר קיטונים מחומצות שומן. ההסתמכות על שומן וקיטונים עולה בהדרגה.</p>
+          <a href="#ref-switch">סקירה על המעבר המטבולי</a>
+        </li>
+        <li class="milestone">
+          <span class="window">נבדק ביום הראשון והשני</span>
+          <h3>הורמון גדילה</h3>
+          <p>הורמון גדילה מופרש בפעימות גם בשגרה. מחקרים קטנים בגברים מצאו שינויים בדפוס ההפרשה ביום הראשון ועלייה בהפרשה ביום השני.</p>
+          <a href="#ref-gh">מחקרי הורמון גדילה</a>
+        </li>
+      </ol>
+      <article class="autophagy">
+        <div class="auto-main">
+          <h3>אוטופאגיה</h3>
+          <p>תאים מפרקים וממחזרים רכיבים גם בשגרה. המחקר בבני אדם עדיין לא קבע מתי צום עשוי להגביר את התהליך או באילו רקמות.</p>
+          <a href="#ref-auto">מה מצאו מחקרי האוטופאגיה?</a>
+        </div>
+        <div class="auto-time"><span>זמן עד לעלייה באוטופאגיה</span><strong>אין אומדן מבוסס</strong></div>
+      </article>
+    </section>
+
+    <section id="safety" class="section" aria-labelledby="safety-title">
+      <div class="section-head"><h2 id="safety-title">שתייה ובטיחות בצום</h2></div>
+      <div class="safety-grid">
+        <article class="panel article">
+          <span class="article-mark" aria-hidden="true">◒</span>
+          <h3>מה אפשר לשתות בצום לסירוגין?</h3>
+          <ul class="drinks">
+            <li><strong>מים או סודה רגילה</strong><span>ללא טעמים ותוספות</span></li>
+            <li><strong>תה או חליטה</strong><span>ללא חלב או המתקה</span></li>
+            <li><strong>קפה שחור</strong><span>ללא חלב, סוכר או תוספות</span></li>
+          </ul>
+          <p>מים הם הבחירה הפשוטה לשתייה לאורך הצום. משקאות עם קלוריות, כמו מיץ או קפה עם חלב, מסיימים חלון צום ללא קלוריות.</p>
+          <p class="footnote">ההמלצות מתייחסות לצום לסירוגין. אין מספיק ראיות בבני אדם לקבוע אילו משקאות משמרים אוטופאגיה.</p>
+          <a href="#ref-hopkins">הנחיות Johns Hopkins Medicine</a>
+        </article>
+        <article class="panel article">
+          <span class="article-mark amber" aria-hidden="true">!</span>
+          <h3>מתי כדאי לעצור?</h3>
+          <ul class="safety-list">
+            <li>אם מופיעים סחרחורת, חולשה משמעותית או שתן כהה ומועט, הפסק את הצום ושתה מים. פנה לטיפול דחוף אם יש בלבול או סחרחורת בעמידה שאינה חולפת.</li>
+            <li>צום לסירוגין לא מתאים לקטינים, בהיריון ובהנקה, לסוכרת סוג 1 ולמי שיש לו היסטוריה של הפרעת אכילה.</li>
+            <li>אם יש לך סוכרת אחרת, מחלה כרונית או תרופות קבועות, התייעץ לפני הצום. אל תשנה תרופות כדי להתאים לשעון.</li>
+            <li>התייעץ לפני צום ממושך. אפשר לסיים את הצום בכל רגע, גם לפני היעד.</li>
+          </ul>
+          <a href="#ref-nhs">סימני התייבשות לפי ה־NHS</a>
+        </article>
+      </div>
+    </section>
+
+    <details id="sources" class="panel sources">
+      <summary>מקורות המחקר וההנחיות</summary>
+      <ul>
+        <li id="ref-meal">Taylor ואחרים, 1996. מדידת גליקוגן בכבד אחרי ארוחה מעורבת. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC507070/">למחקר</a></li>
+        <li id="ref-phys">Petersen ואחרים, <cite>Physiological Reviews</cite>. פיזיולוגיה של צום ואכילה בחלון מוגבל. <a href="https://doi.org/10.1152/physrev.00006.2022">לסקירה</a></li>
+        <li id="ref-switch">Anton ואחרים, <cite>Obesity</cite>. טווח משוער של המעבר המטבולי. <a href="https://doi.org/10.1002/oby.22065">לסקירה</a></li>
+        <li id="ref-gh">מחקרים על הפרשת הורמון גדילה בצום. <a href="https://pubmed.ncbi.nlm.nih.gov/3127426/">Ho ואחרים, 1988</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/1548337/">Hartman ואחרים, 1992</a></li>
+        <li id="ref-auto">סקירת הראיות בבני אדם, 2026, ומחקר חקרני שמדד אוטופאגיה בתאי דם לאחר שישה חודשים של התערבות. <a href="https://pubmed.ncbi.nlm.nih.gov/42865256/">לסקירה</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/40345145/">למחקר</a></li>
+        <li id="ref-hopkins">Johns Hopkins Medicine, משקאות וקבוצות סיכון בצום לסירוגין. <a href="https://www.hopkinsmedicine.org/health/expert-qa/intermittent-fasting-what-is-it-and-how-does-it-work/">להנחיות</a></li>
+        <li id="ref-nhs">NHS, סימני התייבשות ומתי לפנות לטיפול. <a href="https://www.nhs.uk/conditions/dehydration/">להנחיות</a></li>
+      </ul>
+    </details>
+  </main>
+  <footer class="shell footer"><span>שעון הצום</span><span>המידע מיועד ללמידה כללית ואינו מדידה או ייעוץ רפואי אישי.</span></footer>
+</body>
+</html>
