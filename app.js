@@ -243,6 +243,7 @@ if (tv) {
 }
 addStations();
 wireControls();
+wireFullscreen();
 revealSource();
 if (fast) {
   startedInput.value = dateInputValue(new Date(fast.started));
@@ -464,6 +465,47 @@ function wireControls() {
     if (chosen) {
       event.preventDefault();
       chosen.focus();
+    }
+  });
+}
+
+
+function wireFullscreen() {
+  var button = document.getElementById("fullscreen-toggle");
+  var label = document.getElementById("fullscreen-label");
+  var message = document.getElementById("fullscreen-status");
+  var root = document.documentElement;
+  var enter = root.requestFullscreen || root.webkitRequestFullscreen;
+  var leave = document.exitFullscreen || document.webkitExitFullscreen;
+
+  function sync() {
+    display(label, document.fullscreenElement || document.webkitFullscreenElement
+      ? "יציאה ממסך מלא" : "מסך מלא");
+    message.hidden = true;
+  }
+
+  function showError() {
+    display(message, "הדפדפן לא אפשר לעבור למצב מסך מלא.");
+    message.hidden = false;
+  }
+
+  button.hidden = false;
+  document.addEventListener("fullscreenchange", sync);
+  document.addEventListener("webkitfullscreenchange", sync);
+  document.addEventListener("fullscreenerror", showError);
+  document.addEventListener("webkitfullscreenerror", showError);
+  button.addEventListener("click", function () {
+    var active = document.fullscreenElement || document.webkitFullscreenElement;
+    var action = active ? leave : enter;
+    if (!action) {
+      showError();
+      return;
+    }
+    try {
+      var result = action.call(active ? document : root);
+      if (result && typeof result.catch === "function") result.catch(showError);
+    } catch (error) {
+      showError();
     }
   });
 }

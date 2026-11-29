@@ -13,9 +13,13 @@ a:focus, button:focus, input:focus, summary:focus { outline: 2px solid #fbdf82; 
 .top-inner { min-height: 66px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 8px 0; }
 .brand { display: inline-flex; align-items: center; font-size: 20px; color: #eef7ff; text-decoration: none; font-weight: 700; }
 .brand-mark { display: inline-block; text-align: center; width: 33px; height: 33px; margin-left: 9px; border: 1px solid #36635f; border-radius: 9px; background: #153032; color: #96f6e0; font-size: 22px; line-height: 30px; }
-nav { display: flex; flex-wrap: wrap; margin: 0 -6px; }
+nav { display: flex; flex-wrap: wrap; align-items: center; margin: 0 -6px; }
 nav a { display: block; padding: 8px 9px; color: #bdd0dc; text-decoration: none; }
 nav a:hover, #tv-mode[aria-pressed="true"] { color: #96f6e0; }
+.fullscreen-toggle { display: inline-flex; align-items: center; border: 1px solid #416479; border-radius: 8px; padding: 5px 10px; margin: 2px 5px; background: #152c3b; color: #eef7ff; }
+.fullscreen-toggle span + span { margin-right: 7px; }
+.fullscreen-toggle:hover { background: #203f52; }
+.fullscreen-status { padding-bottom: 8px; color: #ffe1ac; font-size: 14px; }
 .intro { padding: 22px 0 17px; }
 h1 { font-size: 50px; line-height: 1.12; letter-spacing: -.04em; }
 .intro p { color: #b5c7d6; margin-top: 5px; }

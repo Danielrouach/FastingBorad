@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#09121a">
   <meta name="description" content="שעון צום אישי בעברית, ציר זמן של השינויים בגוף והנחיות לשתייה ולבטיחות עם מקורות מחקריים.">
   <title>שעון הצום | Personal Fasting Board</title>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script src="app.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <header class="top">
@@ -17,10 +17,14 @@
         <a href="#timeline">תחנות הצום</a>
         <a href="#settings">הגדרת צום</a>
         <a href="?tv=1" id="tv-mode" aria-pressed="false">מצב טלוויזיה</a>
+        <button type="button" id="fullscreen-toggle" class="fullscreen-toggle" hidden>
+          <span aria-hidden="true">⛶</span><span id="fullscreen-label">מסך מלא</span>
+        </button>
         <a href="#safety">שתייה ובטיחות</a>
         <a href="#sources">מקורות</a>
       </nav>
     </div>
+    <p class="shell fullscreen-status" id="fullscreen-status" role="status" hidden></p>
   </header>
   <main id="main" class="shell">
     <div class="intro">
