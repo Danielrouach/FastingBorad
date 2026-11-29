@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f5ef">
+  <meta name="theme-color" content="#09121a">
   <meta name="description" content="שעון צום אישי בעברית, ציר זמן של השינויים בגוף והנחיות לשתייה ולבטיחות עם מקורות מחקריים.">
   <title>שעון הצום | Personal Fasting Board</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <header class="top">
     <div class="shell top-inner">
       <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">◷</span> שעון הצום</a>
       <nav aria-label="ניווט ראשי">
-        <a href="#timeline">ציר זמן</a>
+        <a href="#timeline">תחנות הצום</a>
+        <a href="#settings">הגדרת צום</a>
+        <a href="?tv=1" id="tv-mode" aria-pressed="false">מצב טלוויזיה</a>
         <a href="#safety">שתייה ובטיחות</a>
         <a href="#sources">מקורות</a>
       </nav>
@@ -26,21 +28,6 @@
       <p>כמה זמן עבר מהארוחה האחרונה, ומה עשוי להשתנות בגוף לאורך הצום?</p>
     </div>
     <div class="dashboard" id="tracker">
-      <section class="panel settings" aria-labelledby="settings-title">
-        <h2 id="settings-title">הגדרת הצום</h2>
-        <form id="fast-form">
-          <label for="started">תאריך ושעת תחילת הצום</label>
-          <input type="datetime-local" id="started" required aria-describedby="start-hint">
-          <p class="hint" id="start-hint">לפי שעון המכשיר. אפשר להזין שעה שכבר עברה.</p>
-          <label for="goal">משך הצום הרצוי בשעות</label>
-          <input type="number" id="goal" placeholder="למשל 14" min="0.25" max="720" step="0.25" inputmode="decimal" required aria-describedby="goal-hint">
-          <p class="hint" id="goal-hint">אפשר להזין רבעי שעות, למשל <bdi>14.5</bdi>.</p>
-          <p id="form-warning" class="form-warning" role="status" hidden>לפני צום של 24 שעות ומעלה התייעץ עם איש מקצוע. צום ממושך עלול להיות מסוכן.</p>
-          <button type="submit" id="save-button">התחלת מעקב</button>
-          <p id="storage-note" class="hint">המעקב נשמר בדפדפן הזה בלבד.</p>
-        </form>
-        <noscript><p>כדי להפעיל את השעון יש לאפשר JavaScript בדפדפן.</p></noscript>
-      </section>
       <section class="panel clock" aria-labelledby="clock-title">
         <div class="clock-top">
           <h2 id="clock-title">הזמן שעבר</h2>
@@ -51,59 +38,71 @@
           <span class="digits" id="elapsed" dir="ltr" aria-describedby="clock-units">00:00:00</span>
           <span id="clock-units" class="clock-units">שעות · דקות · שניות</span>
         </div>
+        <div class="goal-label"><span>התקדמות ליעד האישי</span><span id="goal-percent" dir="ltr">0%</span></div>
         <progress id="progress" value="0" max="100" aria-label="התקדמות ליעד הצום"></progress>
         <dl class="clock-details">
           <div><dt>זמן שנותר ליעד</dt><dd id="remaining" dir="ltr">—</dd></div>
           <div><dt>שעת סיום מתוכננת</dt><dd id="ends-at">—</dd></div>
         </dl>
         <div class="clock-actions">
+          <a href="#settings" id="setup-link" class="primary">הגדרת צום</a>
           <button type="button" id="stop-button" class="subtle" hidden>סיום צום</button>
           <button type="button" id="clear-button" class="subtle" hidden>מעקב חדש</button>
         </div>
       </section>
+      <section class="panel live-stage" aria-labelledby="stage-title">
+        <p id="stage-label" class="eyebrow">תחילת הצום</p>
+        <div id="stage-content" aria-live="polite" aria-atomic="true">
+          <h2 id="stage-title">גלוקוז מהארוחה</h2>
+          <p id="stage-copy">בשעות הראשונות אחרי הארוחה גלוקוז עדיין מגיע לדם. הגוף משתמש בו לאנרגיה ואוגר חלק ממנו כגליקוגן.</p>
+        </div>
+        <a class="stage-source" id="stage-source" href="#ref-meal">מקור מחקרי</a>
+        <button type="button" class="subtle back-current" id="back-current" hidden>חזרה לשלב הנוכחי</button>
+        <div class="stage-next"><span id="next-label">התחנה הבאה בציר</span><strong id="next-time" dir="auto">—</strong></div>
+      </section>
     </div>
 
-    <section id="timeline" class="section" aria-labelledby="timeline-title">
+    <section id="timeline" class="panel journey" aria-labelledby="timeline-title">
       <div class="section-head">
-        <h2 id="timeline-title">מה קורה בגוף לאורך הצום?</h2>
-        <p>הטווחים מתארים מה שנצפה במחקרים בבני אדם. התהליכים חופפים, והקצב תלוי בין היתר בארוחה האחרונה ובפעילות הגופנית.</p>
+        <h2 id="timeline-title">תחנות הצום</h2>
+        <p id="timeline-guide">עברו עם העכבר, לחצו או השתמשו בחיצי השלט כדי לעיין בתחנות.</p>
       </div>
-      <ol class="milestones">
-        <li class="milestone" data-from="0" data-until="5">
-          <span class="window">השעות הראשונות</span>
-          <h3>גלוקוז מהארוחה</h3>
-          <p>גלוקוז מהארוחה עדיין מגיע לדם. הגוף משתמש בחלק ממנו לאנרגיה ואוגר חלק ממנו כגליקוגן.</p>
-          <a href="#ref-meal">מחקר על ארוחה מעורבת</a>
-        </li>
-        <li class="milestone" data-from="5" data-until="24">
-          <span class="window">מהשעות שאחרי הארוחה ועד בערך יממה</span>
-          <h3>גליקוגן בכבד</h3>
-          <p>ככל שספיגת המזון דועכת, הכבד מפרק גליקוגן ומשחרר גלוקוז לדם. במקביל הגוף מייצר גם גלוקוז חדש.</p>
-          <a href="#ref-phys">סקירת פיזיולוגיה</a>
-        </li>
-        <li class="milestone" data-from="12" data-until="36">
-          <span class="window">בערך <bdi>12–36</bdi> שעות</span>
-          <h3>גלוקגון וייצור קיטונים</h3>
-          <p>כשהיחס בין גלוקגון לאינסולין עולה, הכבד מייצר יותר קיטונים מחומצות שומן. ההסתמכות על שומן וקיטונים עולה בהדרגה.</p>
-          <a href="#ref-switch">סקירה על המעבר המטבולי</a>
-        </li>
-        <li class="milestone">
-          <span class="window">נבדק ביום הראשון והשני</span>
-          <h3>הורמון גדילה</h3>
-          <p>הורמון גדילה מופרש בפעימות גם בשגרה. מחקרים קטנים בגברים מצאו שינויים בדפוס ההפרשה ביום הראשון ועלייה בהפרשה ביום השני.</p>
-          <a href="#ref-gh">מחקרי הורמון גדילה</a>
-        </li>
-      </ol>
-      <article class="autophagy">
-        <div class="auto-main">
-          <h3>אוטופאגיה</h3>
-          <p>תאים מפרקים וממחזרים רכיבים גם בשגרה. המחקר בבני אדם עדיין לא קבע מתי צום עשוי להגביר את התהליך או באילו רקמות.</p>
-          <a href="#ref-auto">מה מצאו מחקרי האוטופאגיה?</a>
-        </div>
-        <div class="auto-time"><span>זמן עד לעלייה באוטופאגיה</span><strong>אין אומדן מבוסס</strong></div>
-      </article>
+      <div id="route" class="route">
+        <div class="route-track" aria-hidden="true"><div id="route-fill"></div></div>
+        <ol id="stations" class="stations" aria-label="תחנות לפי שעות מתחילת הצום"></ol>
+      </div>
+      <div class="timeline-note">
+        <p>התהליכים חופפים והזמנים משתנים מאדם לאדם. 16, 24, 36, 48 ו־72 שעות הן נקודות זמן למעקב, בלי משמעות של סף או שיא אוטופאגיה.</p>
+        <a href="#ref-auto">מה ידוע על אוטופאגיה?</a>
+      </div>
+      <noscript><p>יש להפעיל JavaScript כדי לעיין בתחנות ולהשתמש בשעון.</p></noscript>
     </section>
 
+      <section class="panel settings" id="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">הגדרת הצום</h2>
+        <form id="fast-form">
+          <label for="started">תאריך ושעת תחילת הצום</label>
+          <input type="datetime-local" id="started" required aria-describedby="start-hint">
+          <div class="quick-controls">
+            <button type="button" data-start="now">עכשיו</button>
+            <button type="button" data-start="-15" aria-label="הזזה רבע שעה אחורה">רבע שעה אחורה</button>
+            <button type="button" data-start="15" aria-label="הזזה רבע שעה קדימה">רבע שעה קדימה</button>
+          </div>
+          <p class="hint" id="start-hint">לפי שעון המכשיר. אפשר להזין שעה שכבר עברה.</p>
+          <label for="goal">משך הצום הרצוי בשעות</label>
+          <input type="number" id="goal" placeholder="למשל 14" min="0.25" max="720" step="0.25" inputmode="decimal" required aria-describedby="goal-hint">
+          <div class="quick-controls">
+            <button type="button" data-goal="12">12 שעות</button>
+            <button type="button" data-goal="14">14 שעות</button>
+            <button type="button" data-goal="16">16 שעות</button>
+          </div>
+          <p class="hint" id="goal-hint">אפשר להזין רבעי שעות, למשל <bdi>14.5</bdi>.</p>
+          <p id="form-warning" class="form-warning" role="status" hidden>לפני צום של 24 שעות ומעלה התייעץ עם איש מקצוע. צום ממושך עלול להיות מסוכן.</p>
+          <button type="submit" id="save-button">התחלת מעקב</button>
+          <p id="storage-note" class="hint">המעקב נשמר בדפדפן הזה בלבד.</p>
+        </form>
+        <noscript><p>כדי להפעיל את השעון יש לאפשר JavaScript בדפדפן.</p></noscript>
+      </section>
     <section id="safety" class="section" aria-labelledby="safety-title">
       <div class="section-head"><h2 id="safety-title">שתייה ובטיחות בצום</h2></div>
       <div class="safety-grid">
